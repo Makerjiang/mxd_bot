@@ -1,0 +1,34 @@
+{
+  "template_size": [
+    38,
+    16
+  ],
+  "frame_size": [
+    801,
+    1375
+  ],
+  "offset": [
+    19.0,
+    0.0
+  ],
+  "threshold": 0.8,
+  "runner_margin": 0.06,
+  "color_fingerprint": {
+    "h": 107,
+    "s": 179,
+    "v": 195,
+    "hue_min": 89,
+    "hue_max": 125,
+    "sat_min": 104,
+    "val_min": 120
+  },
+  "updated_at": 1798653982,
+  "crop_norm": [
+    0.0422,
+    0.0556,
+    0.7583,
+    0.7972
+  ],
+  "map_id": 104040000,
+  "standard": "nameplate"
+}

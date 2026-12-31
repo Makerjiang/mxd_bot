@@ -1,0 +1,375 @@
+{
+  "shm": {
+    "name": "LocalKVM_Frame_v1",
+    "target_fps": 30,
+    "stale_timeout_s": 2.0
+  },
+  "hid": {
+    "backend": "feiyilai",
+    "vid": "0x3553",
+    "pid": "0xFC03",
+    "device_index": 0,
+    "host": "127.0.0.1",
+    "port": 24900,
+    "timeout_s": 3.0,
+    "auth_token": "",
+    "human_priority": true
+  },
+  "input": {
+    "mode": "hid",
+    "local_window": {
+      "title_keywords": [],
+      "class_contains": "",
+      "focus_on_input": true,
+      "require_foreground": false
+    }
+  },
+  "display": {
+    "raw_width": 1920,
+    "raw_height": 1080,
+    "work_width": 1280,
+    "work_height": 720
+  },
+  "capture": {
+    "backend": "directshow",
+    "crop_norm": [
+      0.0859,
+      0.0444,
+      0.8021,
+      0.7852
+    ],
+    "device_index": 0,
+    "driver": "dshow",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "pixel_format": "MJPG",
+    "target_fps": 30,
+    "auto_locate": {
+      "auto_on_start": true,
+      "keywords": [
+        "冒险岛怀旧服",
+        "冒险岛"
+      ],
+      "search_roi_norm": [
+        0.0,
+        0.0,
+        0.85,
+        0.25
+      ],
+      "ocr_scale": 3,
+      "min_score": 0.45
+    }
+  },
+  "keys": {
+    "left": "left",
+    "right": "right",
+    "up": "up",
+    "down": "down",
+    "jump": "space",
+    "attack": "a",
+    "skill_1": "ctrl",
+    "skill_2": "shift",
+    "skill_3": "s",
+    "teleport": "d",
+    "pickup": "alt",
+    "hp_pot": "pgup",
+    "mp_pot": "pgdn"
+  },
+  "map_data": {
+    "maps_dir": "data/maps_json",
+    "map_base_dir": "data/map_base",
+    "minimap_dir": "data/minimap",
+    "map_names_csv": "data/map_data_国服.csv",
+    "ocr_aliases": "config/map_ocr_aliases.json",
+    "title_roi_norm": [
+      0.0,
+      0.0,
+      0.2,
+      0.14
+    ],
+    "ocr_interval_s": 3.0,
+    "match_threshold": 0.58,
+    "name_overrides": {
+      "100000000": "射手村",
+      "104040000": "射手训练场Ⅰ"
+    }
+  },
+  "physics_profile": "config/physics_profile.json",
+  "physics": {
+    "character_speed_pct": 100,
+    "teleport_speed_pct": 100,
+    "teleport_dist_x": 180,
+    "teleport_dist_y": 0
+  },
+  "character_anchor": {
+    "template_path": "data/character_anchor.png",
+    "meta_path": "data/character_anchor.json",
+    "threshold": 0.8,
+    "runner_margin": 0.06,
+    "detect_hz": 8.0,
+    "exclude_rects_norm": [
+      [
+        0.0,
+        0.0,
+        0.3,
+        0.35
+      ],
+      [
+        0.0,
+        0.88,
+        1.0,
+        1.0
+      ]
+    ]
+  },
+  "minimap": {
+    "dot_color": "yellow",
+    "use_alpha_mask": true,
+    "scroll_consensus_frames": 3,
+    "observe_hz": 60.0,
+    "auto_detect_inner_box": true,
+    "feet_offset": 56.0,
+    "nameplate_to_feet_px": 0.0
+  },
+  "vision": {
+    "recognition_method": "yolo_trained",
+    "detector_profiles": {
+      "yolo_trained": {
+        "name": "新训练 YOLO（22地图/37类怪物）",
+        "weights_path": "models/detect_20261230_215323/weights/best.onnx",
+        "labels_path": "models/detect_20261230_215323/weights/model_meta.json"
+      },
+      "yolo_old": {
+        "name": "旧 YOLO（18类）",
+        "weights_path": "models/mob18_best.onnx"
+      }
+    },
+    "weights_path": "models/detect_20261230_215323/weights/best.onnx",
+    "runtime": "auto",
+    "target_fps": 30,
+    "cap_fps_30": true,
+    "show_box_labels": true,
+    "edge_fallback": {
+      "enabled": true,
+      "templates_dir": "data/monster_templates",
+      "profiles_dir": "data/monster_profiles",
+      "coarse_scale": 0.3,
+      "coarse_thresh": 0.55,
+      "fine_thresh": 0.62,
+      "color_thresh": 0.35,
+      "nms_iou": 0.35,
+      "suppress_iou": 0.3,
+      "max_templates": 24,
+      "max_detect": 20
+    },
+    "conf_threshold": 0.35,
+    "iou_threshold": 0.45,
+    "input_size": 640,
+    "intra_op_threads": 2,
+    "inter_op_threads": 1,
+    "disable_spinning": true,
+    "exclude_rects_norm": [
+      [
+        0.0,
+        0.095,
+        0.175,
+        0.215
+      ],
+      [
+        0.0,
+        0.92,
+        1.0,
+        1.0
+      ]
+    ],
+    "target_filter": {
+      "enabled": true,
+      "min_conf": 0.55,
+      "min_width_px": 14,
+      "min_height_px": 18,
+      "min_area_px": 260,
+      "max_width_frac": 0.35,
+      "max_height_frac": 0.45,
+      "roi_norm": [
+        0.0,
+        0.03,
+        1.0,
+        0.92
+      ],
+      "stable_frames": 2,
+      "drop_cv_only": true,
+      "block_in_town": true,
+      "town_names": [
+        "宠物公园",
+        "射手村",
+        "勇士部落",
+        "魔法密林",
+        "废弃都市",
+        "明珠港",
+        "自由市场",
+        "市场"
+      ]
+    },
+    "facing": {
+      "enabled": true,
+      "hysteresis": 2,
+      "min_abs_dx": 2.0,
+      "lock_ms": 450,
+      "use_hardware_keys": false,
+      "templates_left": "",
+      "templates_right": "",
+      "roi_norm": [
+        0.15,
+        0.15,
+        0.7,
+        0.7
+      ],
+      "switch_min_score": 0.6,
+      "switch_min_margin": 0.025,
+      "immediate_score": 0.75,
+      "immediate_margin": 0.1
+    }
+  },
+  "status_bar": {
+    "roi_norm": [
+      0.0,
+      0.92,
+      1.0,
+      0.08
+    ],
+    "color_hz": 10,
+    "ocr_hz": 0.5,
+    "hp_max_calib_interval_s": 10.0
+  },
+  "navigation": {
+    "merge_short_platforms": true,
+    "enable_teleport": false,
+    "teleport_distance_px": 150,
+    "topology_cache_dir": "assets/topology_cache",
+    "narrow_width_px": 70,
+    "micro_align_tap_ms": 30,
+    "settle_ms": 80,
+    "cliff_margin_px": 12,
+    "rope_grab_lockout_ms": 150,
+    "calibration": {
+      "auto_enabled": true,
+      "record_mode": false,
+      "save_throttle_s": 2.0,
+      "shrink_confirm_count": 2,
+      "stable_vy_eps": 35.0,
+      "fall_vy_thresh": 70.0,
+      "fall_drop_px": 26.0,
+      "rope_x_adjust_min_px": 2.0,
+      "jump_fail_confirm": 2
+    }
+  },
+  "combat": {
+    "mode": "coexist",
+    "sweeps": 0,
+    "attack_hold_grace_ms": 100,
+    "cast_lock_ms": 380,
+    "random_ms": 40.0,
+    "teleport_settle_s": 0.39,
+    "chase_lock_ttl_sec": 1.2,
+    "chase_budget_sec": 1.5,
+    "chase_abort_cooldown_sec": 0.8,
+    "auto_combat": false,
+    "walk_chase": true,
+    "chase_jump_other_level": false,
+    "walk_y_tol_px": 60.0,
+    "walk_min_hold_s": 0.18,
+    "walk_budget_sec": 3.5,
+    "facing_hold_sec": 0.32,
+    "platform_ids": [],
+    "recognize_extra_x": 100.0,
+    "recognize_extra_y": 100.0,
+    "front_target": {
+      "enabled": true,
+      "x_px": 20.0,
+      "y_px": 60.0,
+      "w_px": 260.0,
+      "h_px": 160.0,
+      "monster_lose_ms": 250.0,
+      "minimap_px_to_world": 16.0,
+      "jump_jump_enabled": true,
+      "jump_atk_delay_ms": 120.0,
+      "jump_atk_jitter_ms": 20.0,
+      "jump_atk_hold_ms": 80.0,
+      "jump_cycle_ms": 260.0,
+      "jump_cycle_jitter_ms": 20.0
+    },
+    "fsm_patrol": {
+      "enabled": false,
+      "poll_hz": 20.0,
+      "patrol_enabled": true,
+      "attack_only": false,
+      "attack_enabled": true,
+      "rope_align_tolerance": 9.0,
+      "loot_enabled": false,
+      "patrol_route": [],
+      "dwell_sec": 4.0,
+      "position_tolerance": 30.0,
+      "safe_margin": 25.0,
+      "cliff_margin": 12.0,
+      "stuck_timeout_sec": 3.5,
+      "edge_failure_stuck_threshold": 2,
+      "edge_penalty_sec": 50.0,
+      "unstuck_escape_sec": 0.4,
+      "jump_hold_ms": 100.0,
+      "down_jump_pre_neutral_ms": 50.0,
+      "down_jump_down_prep_ms": 50.0,
+      "down_jump_jump_hold_ms": 100.0,
+      "down_jump_retry_jump_hold_ms": 100.0,
+      "down_jump_post_down_hold_ms": 200.0,
+      "down_jump_post_neutral_ms": 100.0,
+      "down_jump_wait_land_ms": 450.0,
+      "down_jump_retry_enabled": true,
+      "enable_run_jump_grab": true
+    },
+    "skill": {
+      "name": "basic",
+      "key": "attack",
+      "reach_x": 280.0,
+      "behind_x": 65.0,
+      "reach_y_up": 40.0,
+      "reach_y_down": 70.0,
+      "cast_lock_ms": 380,
+      "tap_ms": 50,
+      "jitter_ms": 40.0
+    },
+    "aoe": {
+      "name": "aoe_1",
+      "key": "e",
+      "reach_x": 280.0,
+      "behind_x": 60.0,
+      "reach_y_up": 50.0,
+      "reach_y_down": 90.0,
+      "cast_lock_ms": 560,
+      "min_targets": 2,
+      "tap_ms": 50,
+      "jitter_ms": 40.0
+    },
+    "support": {
+      "name": "support_1",
+      "key": "skill_3",
+      "cast_lock_ms": 300,
+      "interval_s": 60,
+      "tap_ms": 50,
+      "jitter_ms": 40
+    }
+  },
+  "override_server": {
+    "host": "127.0.0.1",
+    "port": 24910,
+    "default_ttl_ms": 2000,
+    "min_ttl_ms": 500,
+    "max_ttl_ms": 30000
+  },
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8088,
+    "preview_lease_s": 2.5,
+    "preview_jpeg_quality": 72
+  }
+}

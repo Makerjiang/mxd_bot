@@ -1,0 +1,18 @@
+# 运行期临时目录（源码包内遗留的 tmp 目录）
+tmp*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# 日志与本地状态
+logs/
+*.log
+*.pid
+
+# 运行产物
+web/_runtime/
+models/**/runs/

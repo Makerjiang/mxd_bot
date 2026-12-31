@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mxd_bot 控制台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>mxd_bot 控制台</h1>
+    <span id="badge-run" class="badge badge-off">未运行</span>
+    <span id="badge-mode" class="badge badge-idle">idle</span>
+    <span id="badge-ov" class="badge badge-ov hidden">小游戏接管中</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="overview" id="tab-overview">概览</button>
+    <button type="button" class="tab" data-tab="topology" id="tab-topology">平台拓扑</button>
+    <button type="button" class="tab" data-tab="vision" id="tab-vision">视觉与按键</button>
+  </nav>
+
+  <div id="error-banner" class="error-banner hidden"></div>
+
+  <main id="page-overview" class="page active">
+    <section class="panel controls">
+      <button id="btn-start" type="button" class="btn primary">启动脚本</button>
+      <button id="btn-stop" type="button" class="btn danger" disabled>停止脚本</button>
+      <label class="inline">打怪模式
+        <select id="sel-patrol-mode">
+          <option value="stationary">原地打怪</option>
+          <option value="platform">本平台打怪</option>
+          <option value="full_map">全图巡逻</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button id="btn-release" type="button" class="btn">释放全部按键</button>
+    </section>
+
+    <section class="panel">
+      <h2>运行指标</h2>
+      <div class="grid">
+        <div><label>模式</label><span id="st-mode">-</span></div>
+        <div><label>暂停</label><span id="st-paused">-</span></div>
+        <div><label>地图</label><span id="st-map">-</span></div>
+        <div><label>坐标 (wx, wy)</label><span id="st-pos">-</span></div>
+        <div><label>朝向</label><span id="st-facing">-</span></div>
+        <div><label>采集 FPS</label><span id="st-fps">-</span></div>
+        <div><label>识别目标</label><span id="st-objects">-</span></div>
+        <div><label>Tick ms</label><span id="st-tick">-</span></div>
+        <div><label>Ticks</label><span id="st-ticks">-</span></div>
+        <div><label>自动战斗</label><span id="st-auto">-</span></div>
+        <div><label>施放次数</label><span id="st-casts">-</span></div>
+        <div><label>最近技能</label><span id="st-last-skill">-</span></div>
+        <div><label>随机 ±ms</label><span id="st-random">-</span></div>
+        <div><label>窗口锁定</label><span id="st-crop">-</span></div>
+        <div><label>目标/过滤拦截</label><span id="st-filter">-</span></div>
+        <div><label>城镇拦截</label><span id="st-town">-</span></div>
+        <div><label>角色特征</label><span id="st-anchor">未设置</span></div>
+        <div><label>角色定位来源</label><span id="st-loc">无</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>状态条 HP / MP / EXP</h2>
+      <div class="bar-row"><label>HP</label><div class="bar"><div id="bar-hp" class="bar-fill hp"></div></div><span id="hp-text">-</span></div>
+      <div class="bar-row"><label>MP</label><div class="bar"><div id="bar-mp" class="bar-fill mp"></div></div><span id="mp-text">-</span></div>
+      <div class="bar-row"><label>EXP</label><div class="bar"><div id="bar-exp" class="bar-fill exp"></div></div><span id="exp-text">-</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>实时画面</h2>
+      <div class="row wrap">
+        <button id="btn-crop-auto" type="button" class="btn">自动扫描窗口</button>
+        <button id="btn-crop-mode" type="button" class="btn">框选游戏窗口</button>
+        <button id="btn-crop-apply" type="button" class="btn primary">锁定窗口</button>
+        <button id="btn-crop-clear" type="button" class="btn">解除锁定</button>
+        <button id="btn-mini-mode" type="button" class="btn">框选小地图</button>
+        <button id="btn-mini-clear" type="button" class="btn">恢复自动识别小地图</button>
+        <button id="btn-feat-mode" type="button" class="btn">框选角色特征</button>
+        <button id="btn-feat-apply" type="button" class="btn primary">保存角色特征</button>
+        <button id="btn-feat-clear" type="button" class="btn">清除角色特征</button>
+        <button id="btn-loc-compare" type="button" class="btn">三者识别校验</button>
+        <span id="preview-hint" class="hint">自动实时预览中…</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="live-canvas" width="640" height="360"></canvas>
+        <div id="canvas-empty" class="canvas-empty">暂无画面</div>
+      </div>
+      <div id="crop-hint" class="hint">窗口锁定：未锁定（全画面 1920x1080）；点击“框选游戏窗口”后在预览画面上拖拽选择游戏区域，再点“锁定窗口”。</div>
+      <div id="feat-hint" class="hint">角色特征：未设置（无黄点兜底）；点击“框选角色特征”后在实时画面上框住角色名牌或明显服饰，再点“保存角色特征”。</div>
+      <pre id="loc-compare-out" class="hint" style="white-space:pre-wrap;margin:4px 0 0;"></pre>
+      <div id="target-hint" class="hint">目标过滤：置信度/尺寸/ROI/连续稳定帧过滤已启用</div>
+    </section>
+
+    <section class="panel panel-wide">
+      <h2>日志</h2>
+      <pre id="log-box" class="log"></pre>
+    </section>
+  </main>
+
+  <main id="page-topology" class="page">
+    <section class="panel panel-wide">
+      <h2>平台拓扑</h2>
+      <div class="row wrap">
+        <label class="inline">选择地图
+          <select id="sel-map-list" style="min-width:240px">
+            <option value="">自动识别中 / 请选择地图</option>
+          </select>
+        </label>
+        <input id="map-id-input" type="text" placeholder="或直接输入地图编号">
+        <span id="topo-info" class="hint">-</span>
+      </div>
+      <div class="row wrap">
+        <label class="inline">巡逻/自动战斗 <input id="chk-auto-combat" type="checkbox" checked></label>
+        <label class="inline">速度% <input id="inp-speed" type="number" min="50" max="200" value="100"></label>
+        <label class="inline">传送距离x <input id="inp-tp" type="number" min="40" max="500" value="180"></label>
+        <label class="inline">起跳崖边余量px <input id="inp-cliff" type="number" min="0" max="60" step="1" value="12"></label>
+        <span class="hint">修改后自动生效</span>
+      </div>
+      <div class="row wrap">
+        <label class="inline"><input id="chk-cal-record" type="checkbox"> 录制校准模式</label>
+        <label class="inline"><input id="chk-cal-auto" type="checkbox" checked> 运行期自动校准</label>
+        <button id="btn-restore-topology" type="button" class="btn">恢复备份拓扑</button>
+        <span id="cal-hint" class="hint">-</span>
+      </div>
+      <div class="row wrap">
+        <label class="inline">输入模式
+          <select id="sel-input-mode">
+            <option value="hid">飞易来 HID</option>
+            <option value="local_window">本机窗口键鼠</option>
+          </select>
+        </label>
+        <label class="inline">输入选择后自动生效</label>
+        <button id="btn-bind-window" type="button" class="btn">重新绑定本机窗口</button>
+        <span id="input-hint" class="hint">-</span>
+      </div>
+      <div class="topo-split">
+        <div class="topo-wrap">
+          <svg id="topo-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+            <g id="topo-root">
+              <g id="layer-platforms"></g>
+              <g id="layer-ropes"></g>
+              <g id="layer-portals"></g>
+              <polyline id="route-line" points="" fill="none" stroke="#ffcc66" stroke-width="3" stroke-dasharray="6 4"></polyline>
+              <g id="you-dot" transform="translate(-100 -100)">
+                <circle r="6" fill="#4fd1ff" stroke="#ffffff" stroke-width="1.5"></circle>
+                <text x="9" y="4" fill="#cfe9ff" font-size="12">YOU</text>
+              </g>
+            </g>
+          </svg>
+          <div class="minimap-box">
+            <div class="hint">小地图放大</div>
+            <div class="minimap-stage" id="minimap-stage">
+              <img id="minimap-img" alt="小地图未开启">
+              <div id="minimap-overlay" class="minimap-overlay">
+                <div id="mm-box" class="mm-box" hidden></div>
+                <div id="mm-others" class="mm-layer"></div>
+                <div id="mm-portals" class="mm-layer"></div>
+                <div id="mm-you" class="mm-dot mm-you" hidden></div>
+              </div>
+            </div>
+            <div id="mm-overlay-info" class="hint">-</div>
+          </div>
+        </div>
+        <div class="topo-editor" id="topo-editor">
+          <div class="ed-head">
+            <h3>自定义拓扑编辑器</h3>
+            <span id="ed-status" class="hint">-</span>
+          </div>
+          <div class="row wrap ed-map-row">
+            <label class="inline">地图ID <input id="ed-map-id" type="number" min="1" step="1" placeholder="例如 104040000" style="width:120px"></label>
+            <label class="inline">地图名 <input id="ed-map-name" type="text" placeholder="自定义地图" style="width:140px"></label>
+            <button id="ed-load" type="button" class="btn">载入地图拓扑</button>
+            <button id="ed-new" type="button" class="btn">新建空白</button>
+            <button id="ed-save-apply" type="button" class="btn primary">保存并应用</button>
+            <button id="ed-delete" type="button" class="btn">恢复自动拓扑</button>
+          </div>
+          <div class="row wrap ed-tools" id="ed-tools">
+            <button type="button" class="btn ed-tool active" data-ed-tool="select">选择/拖动</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="platform">1 标平台</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="rope">2 画直绳</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="jump-left">3 左跳↑</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="jump-right">4 右跳↑</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="jump-down">5 悬空跳→</button>
+            <button type="button" class="btn ed-tool" data-ed-tool="rope-bind">6 撑绳台</button>
+            <button type="button" class="btn" id="ed-auto">7 路径串联</button>
+            <button type="button" class="btn" id="ed-undo">8 撤销</button>
+            <button type="button" class="btn" id="ed-clear">9 清空</button>
+          </div>
+          <div class="ed-main">
+            <div class="ed-canvas-box">
+              <svg id="ed-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <marker id="ed-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffcc66"></path>
+                  </marker>
+                </defs>
+                <rect id="ed-bg" x="0" y="0" width="100%" height="100%" fill="#0b1220"></rect>
+                <g id="ed-root">
+                  <g id="ed-platforms"></g>
+                  <g id="ed-ropes"></g>
+                  <g id="ed-routes"></g>
+                  <g id="ed-edgepoints"></g>
+                  <g id="ed-portals"></g>
+                  <g id="ed-draft"></g>
+                  <g id="ed-you" transform="translate(-100 -100)" opacity="0">
+                    <circle r="5" fill="#ffe066" stroke="#111" stroke-width="1.5"></circle>
+                  </g>
+                </g>
+              </svg>
+              <div id="ed-tip" class="hint ed-tip">选择工具后在画布上操作</div>
+            </div>
+            <div class="ed-side">
+              <div class="row wrap ed-side-head">
+                <label class="inline"><input id="chk-ed-auto" type="checkbox" checked> 自动串联</label>
+                <button id="ed-restore-routes" type="button" class="btn">恢复自动航线</button>
+              </div>
+              <div class="ed-route-head">航线列表 <span id="ed-route-count" class="hint"></span></div>
+              <div id="ed-route-list" class="ed-route-list"></div>
+              <div id="ed-summary" class="hint">-</div>
+            </div>
+          </div>
+          <div class="hint">选择模式：拖动平台/端点/绳索可调整；滚轮缩放，空白处拖动平移；右键或 Esc 取消当前连线；Delete 删除选中平台/绳索/航线。</div>
+        </div>
+      </div>
+      <div class="hint">滚轮缩放，拖拽平移</div>
+    </section>
+  </main>
+
+  <main id="page-vision" class="page">
+    <section class="panel">
+      <h2>模型 / 步进 / 朝向</h2>
+      <div class="row wrap">
+        <label class="inline">识别方式
+          <select id="sel-recognition">
+            <option value="yolo_trained">新训练 YOLO（22地图/37类，默认）</option>
+            <option value="yolo_old">旧 YOLO（18类）</option>
+          </select>
+        </label>
+        <span id="recog-hint" class="hint">修改后自动生效</span>
+      </div>
+      <div class="row wrap">
+        <label class="inline"><input id="chk-use-cv" type="checkbox" checked> CV 帧间跟踪</label>
+        <label class="inline"><input id="chk-use-yolo" type="checkbox" checked> YOLO 检测</label>
+        <label class="inline"><input id="chk-show-labels" type="checkbox" checked> 显示框标签</label>
+      </div>
+      <div class="row wrap">
+        <label class="inline">目标帧率 <input id="inp-target-fps" type="number" min="5" max="60" value="30"></label>
+        <label class="inline">朝向迟滞 <input id="inp-facing-hyst" type="number" min="1" max="10" value="2"></label>
+        <span class="hint">修改后自动生效</span>
+      </div>
+    </section>
+
+    <section class="panel panel-wide">
+      <h2>功能按键</h2>
+      <div class="hint">修改按键后自动生效并写入配置，无需点击保存（喝药键：hp_pot / mp_pot）</div>
+      <div id="key-edit-list" class="key-edit-grid"></div>
+      <div class="row">
+        <span id="key-edit-hint" class="hint"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>随机时间加减</h2>
+      <div class="row wrap">
+        <label class="inline">随机加减 ± <input id="inp-random-ms" type="number" min="0" max="1000" value="40"> ms</label>
+        <span class="hint">修改后自动生效</span>
+      </div>
+      <div class="hint">每次施放技能的按键时长与后摇锁定时间会自动在 ±该值范围内随机浮动；单个技能可在下方单独覆盖。</div>
+    </section>
+
+    <section class="panel panel-wide">
+      <h2>技能编辑器（单攻 / 群攻 / 辅助）与攻击范围预览</h2>
+      <div class="hint">范围直接填像素值：前方范围=面朝方向能打到多远，身后范围=背后能打到多远，上方/下方范围=比角色高/低的距离。修改后自动生效；单体/群攻统一放在攻击技能中，群攻在范围内怪物数达到触发数量时优先施放。</div>
+      <div class="row wrap">
+        <button id="btn-add-attack-skill" type="button" class="btn primary">添加攻击技能</button>
+        <button id="btn-add-support-skill" type="button" class="btn">添加辅助技能</button>
+      </div>
+      <div id="skill-list" class="skill-list"></div>
+      <div class="skill-preview">
+        <svg id="skill-svg" viewBox="-220 -120 440 240" preserveAspectRatio="xMidYMid meet">
+          <line x1="-220" y1="0" x2="220" y2="0" stroke="#3a475d" stroke-width="1"></line>
+          <line x1="0" y1="-120" x2="0" y2="120" stroke="#3a475d" stroke-width="1"></line>
+          <rect id="skill-rect" x="-65" y="-40" width="160" height="110" fill="rgba(79,209,255,0.18)" stroke="#4fd1ff" stroke-width="2"></rect>
+          <circle cx="0" cy="0" r="5" fill="#ffcc66"></circle>
+          <line x1="0" y1="0" x2="22" y2="0" stroke="#ffcc66" stroke-width="2"></line>
+        </svg>
+        <div id="skill-preview-label" class="hint">-</div>
+      </div>
+      <div class="row wrap" id="recog-range-row">
+        <span class="hint">识别范围扩展（橙色框）：</span>
+        <label class="inline">横向前后额外 ±
+          <input id="inp-recog-x" type="number" min="0" max="2000" step="10" value="100" style="width:80px">
+        </label>
+        <label class="inline">纵向上下额外 ±
+          <input id="inp-recog-y" type="number" min="0" max="2000" step="10" value="100" style="width:80px">
+        </label>
+        <span class="hint">橙色框 = 攻击范围四周向外扩展，修改后自动生效</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>按键测试</h2>
+      <div id="key-test-list" class="key-grid"></div>
+    </section>
+  </main>
+
+  <div id="feat-modal" class="frame-modal" hidden>
+    <div class="frame-modal-panel">
+      <div class="frame-modal-head">
+        <strong>框选角色特征</strong>
+        <label class="inline">识别标准
+          <select id="sel-feat-standard">
+            <option value="auto">自动判断（按框比例）</option>
+            <option value="nameplate">名牌/勋章（长条，脚底=顶边）</option>
+            <option value="fullbody">全身/服饰（大框，脚底=底边上方45px）</option>
+          </select>
+        </label>
+        <button id="btn-feat-recapture" type="button" class="btn">重新截屏</button>
+        <span id="feat-modal-hint" class="hint">正在快速截屏...</span>
+      </div>
+      <div id="feat-stage" class="frame-modal-stage">
+        <canvas id="feat-canvas" width="640" height="360"></canvas>
+      </div>
+      <div class="row wrap">
+        <button id="btn-feat-modal-apply" type="button" class="btn primary">保存角色特征</button>
+        <button id="btn-feat-modal-cancel" type="button" class="btn">取消</button>
+        <span id="feat-zoom-txt" class="hint">缩放 100%</span>
+        <span class="hint">滚轮缩放 · 右键拖拽平移 · Esc 取消</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="override-card" class="override-card hidden">
+    <div class="override-inner">
+      <h2>小游戏高优接管中</h2>
+      <div id="ov-game">类型: -</div>
+      <div id="ov-phase">阶段: -</div>
+      <div id="ov-since">开始时间: -</div>
+      <div class="hint">画面与拓扑轮询已暂停，接管结束后自动恢复</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
